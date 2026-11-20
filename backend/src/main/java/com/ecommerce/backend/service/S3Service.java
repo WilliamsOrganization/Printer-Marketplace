@@ -25,7 +25,6 @@ import lombok.extern.slf4j.Slf4j;
 import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.Delete;
 import software.amazon.awssdk.services.s3.model.DeleteObjectsRequest;
 import software.amazon.awssdk.services.s3.model.ObjectIdentifier;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
@@ -59,7 +58,7 @@ public class S3Service {
 				.map(key -> ObjectIdentifier.builder().key(key).build()).toList();
 
 		s3Client.deleteObjects(DeleteObjectsRequest.builder().bucket(bucket)
-				.delete(Delete.builder().objects(toDelete).build()).build());
+				.delete(d -> d.objects(toDelete)).build());
 	}
 
 	/**
@@ -93,7 +92,7 @@ public class S3Service {
 			return;
 		}
 		s3Client.deleteObjects(DeleteObjectsRequest.builder().bucket(bucket)
-				.delete(Delete.builder().objects(toDelete).build()).build());
+				.delete(d -> d.objects(toDelete)).build());
 	}
 
 	private String keyFor(String originalFilename) {
@@ -125,11 +124,10 @@ public class S3Service {
 	public List<PresignedImageUpload> presignUploads(List<PresignImageUploadRequest> requests) {
 		return requests.stream().map(req -> {
 			String key = keyFor(req.filename());
-			PutObjectRequest put = PutObjectRequest.builder().bucket(bucket).key(key).contentType(req.contentType())
-					.build();
+			String contentType = req.contentType();
 			String uploadUrl = s3Presigner
 					.presignPutObject(PutObjectPresignRequest.builder()
-							.signatureDuration(Duration.ofSeconds(presignExpirySeconds)).putObjectRequest(put).build())
+							.signatureDuration(Duration.ofSeconds(presignExpirySeconds)).putObjectRequest(r -> r.bucket(bucket).key(key).contentType(contentType)).build())
 					.url().toString();
 			return new PresignedImageUpload(uploadUrl, publicUrl(key), key);
 		}).toList();

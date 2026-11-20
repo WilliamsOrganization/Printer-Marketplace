@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import com.ecommerce.backend.dto.ShipmentFromValues;
 import com.ecommerce.backend.dto.ShipmentToRequest;
 import com.ecommerce.backend.entity.ShippingParcel;
+import com.ecommerce.backend.exception.NotFoundException;
 import com.goshippo.shippo_sdk.Shippo;
 import com.goshippo.shippo_sdk.models.components.AddressCreateRequest;
 import com.goshippo.shippo_sdk.models.components.AddressFrom;
@@ -33,7 +34,6 @@ import com.goshippo.shippo_sdk.models.operations.GetShipmentResponse;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-
 /**
  * ShippoService this whole class is fucking cursed. Shipping sucks ass dont
  * know what is registered as "test" vs "live" vs "Shippo native" on their
@@ -128,7 +128,7 @@ public class ShippoService {
 	 */
 	public Shipment getShipmentForRate(Rate rate) throws Exception {
 		GetShipmentResponse response = shippo.shipments().get(rate.shipment());
-		return response.shipment().get();
+		return response.shipment().orElseThrow(() -> new NotFoundException("No shipment was found for this rate"));
 	}
 
 	/**
@@ -190,5 +190,6 @@ public class ShippoService {
 	 * Unimplemented stub for emailing a shipping label.
 	 */
 	public void testShippoLabel(String toEmail, String body) {
+		throw new UnsupportedOperationException("This function is for testing generated shippo labels");
 	}
 }

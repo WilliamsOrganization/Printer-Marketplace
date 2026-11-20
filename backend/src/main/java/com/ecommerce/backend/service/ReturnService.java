@@ -1,6 +1,7 @@
 package com.ecommerce.backend.service;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,7 +26,6 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @RequiredArgsConstructor
 public class ReturnService {
-	// private static final Long DOLLAR = 100L;
 	private final ReturnRepository returnRepository;
 	private final UserService userService;
 	private final OrderService orderService;
@@ -41,7 +41,7 @@ public class ReturnService {
 		Orders order = orderService.getOrderByUserAndId(user, request.getOrderId());
 		List<OrderItem> itemsToReturn = resolveItemsToReturn(order, request.getOrderItems());
 
-		Returns returnRequest = Returns.builder().order(order).requestedDate(LocalDateTime.now())
+		Returns returnRequest = Returns.builder().order(order).requestedDate(LocalDateTime.now(ZoneOffset.UTC))
 				.itemsToReturn(itemsToReturn).reasonForReturn(request.getReason()).status(Returns.ReturnStatus.PENDING)
 				.build();
 		orderService.setOrderReturned(order);

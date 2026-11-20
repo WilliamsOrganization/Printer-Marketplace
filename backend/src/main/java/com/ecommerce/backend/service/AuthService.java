@@ -1,6 +1,7 @@
 package com.ecommerce.backend.service;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,7 +16,6 @@ import com.ecommerce.backend.dto.AuthResponse;
 import com.ecommerce.backend.dto.EmailVerificationRequest;
 import com.ecommerce.backend.dto.LoginRequestWithProvider;
 import com.ecommerce.backend.dto.ResetPasswordConfirmRequest;
-import com.ecommerce.backend.dto.ResetPasswordRequest;
 import com.ecommerce.backend.entity.EmailVerification;
 import com.ecommerce.backend.entity.EmailVerification.Reason;
 import com.ecommerce.backend.entity.Sessions;
@@ -38,7 +38,8 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @RequiredArgsConstructor
 public class AuthService {
-	// private static final long DAYS = 30;
+
+	public static String DOES_NOT_EXIST = "User does not exist";
 	private final UserRepository userRepository;
 	private final UserService userService;
 	private final SessionRepository sessionRepository;
@@ -86,7 +87,7 @@ public class AuthService {
 		EmailVerification emailCode = emailVerificationRepository.findFirstByUserAndReasonOrderByCreatedAtDesc(user,
 				reason);
 		if (emailCode == null || !emailCode.getCode().equals(submittedCode)
-				|| emailCode.getExpiryDate().isBefore(LocalDateTime.now())) {
+				|| emailCode.getExpiryDate().isBefore(LocalDateTime.now(ZoneOffset.UTC))) {
 			throw new InvalidCredentials("Invalid or expired verification code");
 		}
 		return emailCode;
@@ -104,9 +105,9 @@ public class AuthService {
 	 */
 	public AuthResponse confirmResetPassword(ResetPasswordConfirmRequest request) {
 		Users user = userRepository.findByEmail(request.getEmail())
-				.orElseThrow(() -> new UserNotFoundException("User does not exist"));
+				.orElseThrow(() -> new UserNotFoundException(DOES_NOT_EXIST));
 		if (user.getUserRole() != Users.Role.REGISTERED) {
-			throw new UserNotFoundException("User does not exist");
+			throw new UserNotFoundException(DOES_NOT_EXIST);
 		}
 		verifyCode(user, Reason.RESET_PASSWORD, request.getVerificationString());
 		userService.resetPassword(user, request.getPassword());
@@ -152,7 +153,7 @@ public class AuthService {
 	 */
 	public AuthResponse handleLogin(LoginRequestWithProvider request) {
 		Users user = userRepository.findByEmail(request.getEmail())
-				.orElseThrow(() -> new UserNotFoundException("User does not exist"));
+				.orElseThrow(() -> new UserNotFoundException(DOES_NOT_EXIST));
 		Sessions session = sessionService.sessionCreateWithProvider(user, request);
 		return new AuthResponse(session.getToken(), user.getId(), user.getEmail(), user.getPhoneNumber());
 	}
@@ -165,7 +166,7 @@ public class AuthService {
 	 */
 	public AuthResponse handlePasswordLogin(LoginRequestWithProvider request) {
 		Users user = userRepository.findByEmail(request.getEmail())
-				.orElseThrow(() -> new UserNotFoundException("User does not exist"));
+				.orElseThrow(() -> new UserNotFoundException(DOES_NOT_EXIST));
 		if (user.getPassword() == null || !passwordEncoder.matches(request.getPassword(), user.getPassword()))
 			throw new InvalidCredentials("Invalid Email Or Password");
 
@@ -193,23 +194,13 @@ public class AuthService {
 	 * @param ResetPasswordRequest
 	 * @return AuthResponse
 	 */
-	public void sendResetPasswordEmail(Users user, ResetPasswordRequest request) throws ResendException {
+	public void sendResetPasswordEmail(Users user) throws ResendException {
 		if (user.getUserRole() != Users.Role.REGISTERED) {
 			return;
 		}
 		resendService.sendEmailVerification(user, Reason.RESET_PASSWORD);
 	}
 
-	/**
-	 * Confirms a password reset: checks the code from the reset email against the
-	 * user identified by the email in the request (there's no session to fall back
-	 * on here - the user may be on a device that's never had one), then sets the
-	 * new password and logs them in.
-	 *
-	 * @param request
-	 *            the email, code, and new password
-	 * @return AuthResponse
-	 */
 	/**
 	 * Checks whether a reset-password code is still valid, without consuming it, so
 	 * the confirm form can reject an expired link before showing the password
@@ -222,9 +213,9 @@ public class AuthService {
 	 */
 	public void validateResetCode(String email, String code) {
 		Users user = userRepository.findByEmail(email)
-				.orElseThrow(() -> new UserNotFoundException("User does not exist"));
+				.orElseThrow(() -> new UserNotFoundException(DOES_NOT_EXIST));
 		if (user.getUserRole() != Users.Role.REGISTERED) {
-			throw new UserNotFoundException("User does not exist");
+			throw new UserNotFoundException(DOES_NOT_EXIST);
 		}
 		checkCode(user, Reason.RESET_PASSWORD, code);
 	}
@@ -244,7 +235,7 @@ public class AuthService {
 	 */
 	private void verifyCode(Users user, Reason reason, String submittedCode) {
 		EmailVerification emailCode = checkCode(user, reason, submittedCode);
-		emailCode.setExpiryDate(LocalDateTime.now());
+		emailCode.setExpiryDate(LocalDateTime.now(ZoneOffset.UTC));
 		emailVerificationRepository.save(emailCode);
 	}
 }

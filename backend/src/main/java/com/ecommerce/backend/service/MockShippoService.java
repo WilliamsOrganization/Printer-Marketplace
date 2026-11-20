@@ -31,7 +31,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class MockShippoService {
 
-	public static final int notFound = 404;
+	public static final int NOTFOUND = 404;
 	private static final List<TrackingStatusEnum> MOCK_TRACKING_CYCLE = List.of(TrackingStatusEnum.PRE_TRANSIT,
 			TrackingStatusEnum.TRANSIT, TrackingStatusEnum.DELIVERED);
 
@@ -46,7 +46,7 @@ public class MockShippoService {
 	private final HttpClient httpClient = HttpClient.newHttpClient();
 
 	@Value("${frontend.url}")
-	private String FRONTEND_URL;
+	private String frontendUrl;
 
 	@Value("${server.port:8080}")
 	private int serverPort;
@@ -105,10 +105,10 @@ public class MockShippoService {
 				""".formatted(shipping.getTrackingNumber(), UUID.randomUUID(), now, now, next.value(),
 				location.getCity(), location.getState(), location.getCountry());
 
-		HttpRequest request = HttpRequest.newBuilder().uri(URI.create(FRONTEND_URL + "/server/shipping/webhook"))
+		HttpRequest request = HttpRequest.newBuilder().uri(URI.create(frontendUrl + "/server/shipping/webhook"))
 				.header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(payload)).build();
 		HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-		if (response.statusCode() >= notFound) {
+		if (response.statusCode() >= NOTFOUND) {
 			throw new IllegalStateException(
 					"Mock tracking webhook call failed: " + response.statusCode() + " " + response.body());
 		}

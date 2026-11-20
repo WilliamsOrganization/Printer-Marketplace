@@ -21,7 +21,6 @@ import com.ecommerce.backend.exception.OrderNotFoundException;
 import com.ecommerce.backend.repository.OrderRepository;
 import com.ecommerce.backend.repository.ShippingRepository;
 import com.goshippo.shippo_sdk.models.components.Shipment;
-import com.stripe.exception.StripeException;
 import com.stripe.model.checkout.Session;
 
 import lombok.RequiredArgsConstructor;
@@ -34,6 +33,8 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @RequiredArgsConstructor
 public class OrderService {
+	public static String ORDER_STRING = "Order Status Updated to {}";
+	public static String INVALID_ORDER = "Order status was skipped due to invalid status {} order id: {}";
 	private static final Long DOLLAR = 100L;
 
 	private final OrderRepository orderRepository;
@@ -80,7 +81,7 @@ public class OrderService {
 		}
 
 		orderRepository.save(order);
-		log.info("Order Status Updated to {}", order.getStatus());
+		log.info(ORDER_STRING, order.getStatus());
 		resendService.sendConfirmationEmail(user, order);
 		log.info("Email sent to this email: {}", user.getEmail());
 	}
@@ -99,14 +100,14 @@ public class OrderService {
 			return;
 		}
 		if (order.getStatus() != Orders.Status.PENDING) {
-			log.info("Order status was skipped due to invalid status {} order id: {}", order.getStatus(),
+			log.info(INVALID_ORDER, order.getStatus(),
 					order.getId());
 			return;
 		}
 		order.setStatus(Orders.Status.EXPIRED);
 		orderRepository.save(order);
 		userService.registerUser(order.getUser());
-		log.info("Order Status Updated to {}", order.getStatus());
+		log.info(ORDER_STRING, order.getStatus());
 	}
 
 	/**
@@ -125,14 +126,14 @@ public class OrderService {
 			return;
 		}
 		if (order.getStatus() != Orders.Status.COMPLETED) {
-			log.info("Order status was skipped due to invalid status {} order id: {}", order.getStatus(),
+			log.info(INVALID_ORDER, order.getStatus(),
 					order.getId());
 			return;
 		}
 		order.setStatus(Orders.Status.FAILED);
 		order = orderRepository.save(order);
 		userService.registerUser(order.getUser());
-		log.info("Order Status Updated to {}", order.getStatus());
+		log.info(ORDER_STRING, order.getStatus());
 	}
 
 	/**
@@ -152,7 +153,7 @@ public class OrderService {
 		String customerName = session.getCustomerDetails() != null ? session.getCustomerDetails().getName() : null;
 
 		if (order.getStatus() != Orders.Status.COMPLETED) {
-			log.info("Order status was skipped due to invalid status {} order id: {}", order.getStatus(),
+			log.info(INVALID_ORDER, order.getStatus(),
 					order.getId());
 			return;
 		}
@@ -161,7 +162,7 @@ public class OrderService {
 		log.info("Cardholder name set to {}", customerName);
 		orderRepository.save(order);
 		userService.registerUser(order.getUser());
-		log.info("Order Status Updated to {}", order.getStatus());
+		log.info(ORDER_STRING, order.getStatus());
 	}
 
 	/**
@@ -185,7 +186,7 @@ public class OrderService {
 	 * @return the persisted order, marked as pending
 	 */
 	public Orders createPendingOrder(Session session, Shipment shipment, ShippingQuote quote, Cart cart,
-			String selectedRateId) throws StripeException, Exception {
+			String selectedRateId) throws Exception {
 		Orders order = Orders.builder().user(cart.getUser()).stripeSessionId(session.getId())
 				.email(cart.getUser().getEmail()).currency(quote.currency()).status(Orders.Status.PENDING).build();
 
@@ -275,6 +276,6 @@ public class OrderService {
 	public void setOrderReturned(Orders order) {
 		order.setStatus(Orders.Status.RETURNED);
 		orderRepository.save(order);
-		log.info("Order Status Updated to {}", order.getStatus());
+		log.info(ORDER_STRING, order.getStatus());
 	}
 }

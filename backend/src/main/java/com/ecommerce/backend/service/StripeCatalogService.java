@@ -15,6 +15,7 @@ import com.ecommerce.backend.dto.ShippingQuote;
 import com.ecommerce.backend.entity.Cart;
 import com.ecommerce.backend.entity.CartItem;
 import com.ecommerce.backend.entity.InventoryItem;
+import com.goshippo.shippo_sdk.models.components.Rate;
 import com.goshippo.shippo_sdk.models.components.Shipment;
 import com.goshippo.shippo_sdk.models.operations.GetRateResponse;
 import com.stripe.exception.StripeException;
@@ -98,10 +99,11 @@ public class StripeCatalogService {
 	 * @author William Ewanchuk https://github.com/ewanchukwilliam
 	 */
 	private static ShippingQuote toShippingQuote(GetRateResponse rate) {
-		String name = rate.rate().get().servicelevel().name().get();
-		BigDecimal dollars = new BigDecimal(rate.rate().get().amount());
+		Rate newRate = rate.rate().orElseThrow(() -> new IllegalStateException("Rate not found on rateresponse"));
+		String name = newRate.servicelevel().name().orElseThrow(() -> new IllegalStateException("No name on the rate found"));
+		BigDecimal dollars = new BigDecimal(newRate.amount());
 		Long amountInCents = dollars.movePointRight(2).setScale(0, RoundingMode.HALF_UP).longValueExact();
-		String currency = rate.rate().get().currency().toLowerCase();
+		String currency = newRate.currency().toLowerCase();
 		return new ShippingQuote(name, amountInCents, currency);
 	}
 	private final ShippoService shippoService;
@@ -110,10 +112,8 @@ public class StripeCatalogService {
 
 	private final OrderService orderService;
 
-	private final UserService userService;
-
 	@Value("${frontend.url}")
-	private String FRONTEND_URL;
+	private String frontendUrl;
 
 	/**
 	 * This method is used to activate a product that has been archived.
@@ -131,15 +131,16 @@ public class StripeCatalogService {
 	 * @author William Ewanchuk https://github.com/ewanchukwilliam
 	 */
 	public String createCheckoutSession(String email, String selectedShippingID) throws Exception {
-		Cart cart = cartService.getCartItems(userService.getUserFromSession());
+		Cart cart = cartService.getCartItems();
 		List<LineItem> lineItems = mapCartItemstoLineItems(cart);
 		// get quoted price from shippo service.
-		GetRateResponse rate = shippoService.getShipmentRateById(selectedShippingID);
-		Shipment shipment = shippoService.getShipmentForRate(rate.rate().get());
-		ShippingQuote quote = toShippingQuote(rate);
+		GetRateResponse rateResponse = shippoService.getShipmentRateById(selectedShippingID);
+		Rate rate = rateResponse.rate().orElseThrow(() -> new IllegalStateException("No rate found on the rate response"));
+		Shipment shipment = shippoService.getShipmentForRate(rate);
+		ShippingQuote quote = toShippingQuote(rateResponse);
 
-		SessionCreateParams params = SessionCreateParams.builder().setSuccessUrl(FRONTEND_URL + "/" + SUCCESS_URL)
-				.setCancelUrl(FRONTEND_URL).setCustomerEmail(email).addAllLineItem(lineItems)
+		SessionCreateParams params = SessionCreateParams.builder().setSuccessUrl(frontendUrl + "/" + SUCCESS_URL)
+				.setCancelUrl(frontendUrl).setCustomerEmail(email).addAllLineItem(lineItems)
 				.addShippingOption(SessionCreateParams.ShippingOption.builder()
 						.setShippingRateData(ShippingRateData.builder().setDisplayName(quote.name())
 								.setType(ShippingRateData.Type.FIXED_AMOUNT)

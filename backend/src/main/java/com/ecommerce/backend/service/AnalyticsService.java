@@ -2,11 +2,13 @@ package com.ecommerce.backend.service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.ToLongFunction;
 
@@ -37,10 +39,10 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AnalyticsService {
 
-	public static final int months = 12;
-	public static final double scale = 100.0;
-	public static final int maxPopularItems = 8;
-	public static final int scaleInt = 100;
+	public static final int MONTHS = 12;
+	public static final double SCALE = 100.0;
+	public static final int MAX_POPULAR_ITEMS = 8;
+	public static final int SCALE_INT = 100;
 
 	private static final DateTimeFormatter DAY_FORMAT = DateTimeFormatter.ISO_LOCAL_DATE;
 
@@ -89,10 +91,10 @@ public class AnalyticsService {
 	private Integer computeGrowthRate(List<LocalDateTime> sessionDates) {
 		if (sessionDates.isEmpty())
 			return null;
-		LocalDate now = LocalDate.now();
+		LocalDate now = LocalDate.now(ZoneOffset.UTC);
 		int thisMonth = now.getMonthValue();
 		int thisYear = now.getYear();
-		int prevMonth = thisMonth == 1 ? months : thisMonth - 1;
+		int prevMonth = thisMonth == 1 ? MONTHS : thisMonth - 1;
 		int prevYear = thisMonth == 1 ? thisYear - 1 : thisYear;
 
 		long current = sessionDates.stream()
@@ -101,8 +103,8 @@ public class AnalyticsService {
 				.filter(date -> date.getMonthValue() == prevMonth && date.getYear() == prevYear).count();
 
 		if (previous == 0)
-			return current > 0 ? scaleInt : 0;
-		return (int) Math.round(((current - previous) / (double) previous) * scaleInt);
+			return current > 0 ? SCALE_INT : 0;
+		return (int) Math.round(((current - previous) / (double) previous) * SCALE_INT);
 	}
 
 	private List<PopularItem> computePopularItems(List<Orders> orders) {
@@ -119,7 +121,7 @@ public class AnalyticsService {
 			}
 		}
 		return quantityByTitle.entrySet().stream().sorted(Map.Entry.<String, Long>comparingByValue().reversed())
-				.limit(maxPopularItems).map(entry -> new PopularItem(entry.getKey(), entry.getValue())).toList();
+				.limit(MAX_POPULAR_ITEMS).map(entry -> new PopularItem(entry.getKey(), entry.getValue())).toList();
 	}
 
 	/**
@@ -137,7 +139,7 @@ public class AnalyticsService {
 		if (ordersPerCustomer.isEmpty())
 			return 0;
 		long repeatCustomers = ordersPerCustomer.values().stream().filter(count -> count > 1).count();
-		return (int) Math.round((repeatCustomers * scale) / ordersPerCustomer.size());
+		return (int) Math.round((repeatCustomers * SCALE) / ordersPerCustomer.size());
 	}
 
 	/**
@@ -157,8 +159,8 @@ public class AnalyticsService {
 		long inventoryActiveCount = inventory.size() - inventoryArchivedCount;
 
 		long activeSessions = sessions.stream()
-				.filter(s -> s.getExpiresAt() != null && s.getExpiresAt().isAfter(LocalDateTime.now())).count();
-		long uniqueSessionUsers = sessions.stream().map(Sessions::getUser).filter(user -> user != null)
+				.filter(s -> s.getExpiresAt() != null && s.getExpiresAt().isAfter(LocalDateTime.now(ZoneOffset.UTC))).count();
+		long uniqueSessionUsers = sessions.stream().map(Sessions::getUser).filter(Objects::nonNull)
 				.map(Users::getId).distinct().count();
 
 		List<DailyMetric> sessionsByDate = bucketCountByDate(sessions, Sessions::getCreatedAt);

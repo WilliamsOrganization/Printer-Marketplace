@@ -1,7 +1,6 @@
 package com.ecommerce.backend.service;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -54,14 +53,13 @@ public class CartService {
 		List<String> parts = new ArrayList<>();
 		for (InventoryItemFieldSelection selection : selections) {
 			List<Long> ids = new ArrayList<>(selection.optionIds());
-			Collections.sort(ids);
+			ids.sort(null);
 			parts.add(selection.fieldId() + ":" + ids);
 		}
-		Collections.sort(parts);
+		parts.sort(null);
 		return String.join(";", parts);
 	}
 
-	// private static final long DAYS = 30;
 	private final UserService userService;
 	private final SessionRepository sessionRepository;
 	private final CartRepository cartRepository;
@@ -149,7 +147,7 @@ public class CartService {
 	 *
 	 * @return
 	 */
-	public Cart getCartItems(Users user) {
+	public Cart getCartItems() {
 		return getCart(userService.getUserFromSession());
 	}
 

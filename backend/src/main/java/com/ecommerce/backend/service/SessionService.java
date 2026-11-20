@@ -1,6 +1,7 @@
 package com.ecommerce.backend.service;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -21,7 +22,7 @@ import lombok.RequiredArgsConstructor;
 public class SessionService {
 	private final SessionRepository sessionRepository;
 	private final UserRepository userRepository;
-	private final int DAYS = 1;
+	private static final int DAYS = 1;
 
 	/**
 	 * Lazily creates a guest user and attaches it to a session that doesn't have
@@ -72,10 +73,9 @@ public class SessionService {
 	 */
 	public Sessions refreshUserToken(Users user) {
 		Sessions session = sessionRepository.findByUser(user).orElseGet(() -> {
-			Sessions newSession = Sessions.builder().user(user).build();
-			return newSession;
+			return Sessions.builder().user(user).build();
 		});
-		session.setExpiresAt(LocalDateTime.now().plusDays(DAYS));
+		session.setExpiresAt(LocalDateTime.now(ZoneOffset.UTC).plusDays(DAYS));
 		updateLastLogin(user);
 		return sessionRepository.save(session);
 	}
@@ -88,17 +88,16 @@ public class SessionService {
 	 */
 	public Sessions sessionCreateWithProvider(Users user, LoginRequestWithProvider request) {
 		Sessions session = sessionRepository.findByUser(user).orElseGet(() -> {
-			Sessions newSession = Sessions.builder().user(user).build();
-			return newSession;
+			return Sessions.builder().user(user).build();
 		});
-		session.setExpiresAt(LocalDateTime.now().plusDays(DAYS));
+		session.setExpiresAt(LocalDateTime.now(ZoneOffset.UTC).plusDays(DAYS));
 		session.setProviderAccountID(request.getProviderAccountID());
 		updateLastLogin(user);
 		return sessionRepository.save(session);
 	}
 
 	private void updateLastLogin(Users user) {
-		user.setLastLogin(LocalDateTime.now());
+		user.setLastLogin(LocalDateTime.now(ZoneOffset.UTC));
 		userRepository.save(user);
 	}
 }
