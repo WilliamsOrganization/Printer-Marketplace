@@ -29,6 +29,16 @@ public class UserDataInitializer {
 
 	@Value("${app.admin.phone}")
 	private String phone;
+	
+	@Value("${app.admin.amypassword}")
+	private String amypassword;
+
+	@Value("${app.admin.amyemail}")
+	private String amyemail;
+
+	@Value("${app.admin.amyphone}")
+	private String amyphone;
+
 
 	@Bean
 	ApplicationRunner createDefaultAdmin(UserRepository userRepository, PasswordEncoder passwordEncoder) {
@@ -38,6 +48,18 @@ public class UserDataInitializer {
 				Users admin = Users.builder().password(passwordEncoder.encode(password)).email(email).phoneNumber(phone)
 						.isAdmin(true).userRole(Users.Role.ADMIN).build();
 				userRepository.save(admin);
+			}
+		};
+	}
+
+	@Bean
+	ApplicationRunner createDefaultUser(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+		return args -> {
+			if (userRepository.findByEmail(amyemail).isEmpty()) {
+				logger.info("[INIT]: No default user detected " + "populating seed data for email: {}", amyemail);
+				Users user = Users.builder().password(passwordEncoder.encode(amypassword)).email(amyemail).phoneNumber(amyphone)
+						.isAdmin(false).userRole(Users.Role.ADMIN).build();
+				userRepository.save(user);
 			}
 		};
 	}

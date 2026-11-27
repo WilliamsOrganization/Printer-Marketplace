@@ -8,10 +8,7 @@ services:
     ports:
       - "${DB_PORT}:5432"
     volumes:
-      # :z - relabel for SELinux (Fedora, enforcing). Without it the
-      # container (container_t) is denied access to these host paths,
-      # which sit under $HOME and are labelled user_home_t.
-      - ./data/postgres:/var/lib/postgresql/data:z
+     - pgdata:/var/lib/postgresql/data
 
   frontend:
     build:
@@ -55,3 +52,4 @@ services:
       
 volumes:
   maven-cache:
+  pgdata:

@@ -124,12 +124,7 @@ export function Footer() {
 
 					<div className="flex gap-2">
 						<Button variant="ghost" size="icon" asChild>
-							<Link href="https://twitter.com" target="_blank">
-								<Twitter className="size-4" />
-							</Link>
-						</Button>
-						<Button variant="ghost" size="icon" asChild>
-							<Link href="https://instagram.com" target="_blank">
+							<Link href="https://www.instagram.com/littlebrick3dprinting/" target="_blank">
 								<Instagram className="size-4" />
 							</Link>
 						</Button>
