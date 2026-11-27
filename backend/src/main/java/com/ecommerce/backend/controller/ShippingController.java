@@ -1,5 +1,7 @@
 package com.ecommerce.backend.controller;
 
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,6 +27,7 @@ import com.ecommerce.backend.service.OrderService;
 import com.ecommerce.backend.service.ShippingService;
 import com.ecommerce.backend.service.ShippoService;
 import com.ecommerce.backend.service.UserService;
+import com.goshippo.shippo_sdk.models.components.Rate;
 import com.goshippo.shippo_sdk.models.components.WebhookPayloadTrack;
 
 import lombok.RequiredArgsConstructor;
@@ -75,7 +78,7 @@ public class ShippingController {
 	 * @author William Ewanchuk https://github.com/ewanchukwilliam
 	 */
 	@PostMapping("/rates")
-	public ResponseEntity<?> getShipmentRates(@RequestBody ShipmentToRequest shipmentToValues)
+	public ResponseEntity<List<Rate>> getShipmentRates(@RequestBody ShipmentToRequest shipmentToValues)
 			throws ExistingUserFoundException, UnsupportedShippingDestination, Exception {
 		// Cross-border (e.g. to the US) needs a Zonos-backed customs/duty
 		// setup on the Shippo account that isn't configured yet - block it
@@ -86,11 +89,11 @@ public class ShippingController {
 		}
 		ShipmentFromValues shipmentFromValues = new ShipmentFromValues();
 		Users user = userService.getUserFromSession();
-		Cart cart = cartService.getCartItems(user);
+		Cart cart = cartService.getCartItems();
 		userService.updateContactInfo(user, UpdateContactRequest.builder().email(shipmentToValues.getEmail())
 				.phoneNumber(shipmentToValues.getPhone()).build());
 		ShippingParcel parcel = shippingService.estimateParcel(cart);
-		var rates = shippoService.getShipmentRates(shipmentFromValues, shipmentToValues, parcel);
+		List<Rate> rates = shippoService.getShipmentRates(shipmentFromValues, shipmentToValues, parcel);
 		return ResponseEntity.ok(rates);
 	}
 

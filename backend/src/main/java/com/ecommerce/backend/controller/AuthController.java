@@ -50,7 +50,7 @@ public class AuthController {
 	 * @param AccountCreationRequest
 	 */
 	@PostMapping("/create")
-	public AuthResponse Create(@RequestBody AccountCreationRequest request) throws ResendException {
+	public AuthResponse create(@RequestBody AccountCreationRequest request) throws ResendException {
 		return authService.handleAccountCreation(request);
 	}
 
@@ -58,7 +58,7 @@ public class AuthController {
 	 * Handles logins and password logins
 	 */
 	@PostMapping("/login")
-	public ResponseEntity<AuthResponse> Login(@RequestBody LoginRequestWithProvider request) {
+	public ResponseEntity<AuthResponse> login(@RequestBody LoginRequestWithProvider request) {
 		if (request.getPassword() == null) {
 			return ResponseEntity.ok(authService.handleLogin(request));
 		}
@@ -94,7 +94,7 @@ public class AuthController {
 	public void verify(@RequestBody ResetPasswordRequest request) throws ResendException {
 		Users user = userRepository.findByEmail(request.getEmail())
 				.orElseThrow(() -> new UserNotFoundException("User does not exist"));
-		authService.sendResetPasswordEmail(user, request);
+		authService.sendResetPasswordEmail(user);
 	}
 
 	/**

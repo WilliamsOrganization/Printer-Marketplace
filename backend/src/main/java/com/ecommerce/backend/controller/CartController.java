@@ -86,7 +86,6 @@ public class CartController {
 	 */
 	@GetMapping
 	public Cart getOne() {
-		Users user = userService.getUserFromSession();
-		return cartService.getCartItems(user);
+		return cartService.getCartItems();
 	}
 }
