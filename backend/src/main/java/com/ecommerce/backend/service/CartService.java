@@ -37,6 +37,7 @@ import com.ecommerce.backend.repository.InventoryItemFieldRepository;
 import com.ecommerce.backend.repository.InventoryItemRepository;
 import com.ecommerce.backend.repository.SessionRepository;
 
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -257,4 +258,10 @@ public class CartService {
 		requireMandatoryFields(inventoryFieldItemSelections, inventoryItem);
 		return fieldSelections;
 	}
+
+	@Transactional
+    public void clearCartforUser(@NonNull Users user) {
+		Cart cart = cartRepository.findByUser(user).orElseThrow();
+		cartItemRepository.deleteByCart(cart);
+    }
 }

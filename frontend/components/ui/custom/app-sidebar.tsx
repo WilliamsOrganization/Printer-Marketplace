@@ -4,20 +4,12 @@ import * as React from "react"
 import {
   IconChartBar,
   IconDashboard,
-  IconDatabase,
-  IconFileWord,
-  IconHelp,
   IconListDetails,
-  IconReport,
-  IconSearch,
-  IconSettings,
   IconUser,
   IconUsers,
 } from "@tabler/icons-react"
 import { BrandMark } from "@/components/ui/custom/brand-mark"
-import { NavDocuments } from "@/components/ui/custom/nav-documents"
 import { NavMain } from "@/components/ui/custom/nav-main"
-import { NavSecondary } from "@/components/ui/custom/nav-secondary"
 import { NavUser } from "@/components/ui/custom/nav-user"
 import { useSession } from "next-auth/react"
 import {
@@ -30,8 +22,8 @@ import {
 const data = {
   navMain: [
     {
-      title: "Dashboard",
-      url: "/admin/dashboard",
+      title: "Inventory",
+      url: "/admin/inventory",
       icon: IconDashboard,
     },
     {
@@ -102,7 +94,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader className="items-center py-4">
-        <BrandMark href="/admin/dashboard" />
+        <BrandMark href="/admin/inventory" />
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />

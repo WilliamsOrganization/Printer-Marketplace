@@ -27,16 +27,16 @@ export default function AboutPage() {
 					<div className="flex flex-col gap-6">
 						<div className="flex flex-col gap-3">
 							<p className="text-xs tracking-[0.25em] uppercase text-muted-foreground">
-								Our story
+								LittleBrick3DPrinting
 							</p>
-							<h1 className="text-4xl font-serif leading-snug">About us</h1>
+							<h1 className="text-4xl font-serif leading-snug">Thank You!</h1>
 						</div>
 
 						<div className="h-px w-full bg-border" />
 
 						<div className="flex flex-col gap-4 text-sm text-muted-foreground leading-relaxed">
 							<p>
-								Every order, every &lsquo;like&rsquo;, every bit of support has meant
+								Every order, every bit of support has meant
 								the world to me, you guys!
 							</p>
 							<p>I love what I do: bringing your visions to life.</p>

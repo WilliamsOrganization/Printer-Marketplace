@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.ecommerce.backend.dto.ShippingQuote;
 import com.ecommerce.backend.entity.Cart;
@@ -42,6 +43,7 @@ public class OrderService {
 	private final UserService userService;
 	private final ResendService resendService;
 	private final GoogleMapsService googleMapsService;
+	private final CartService cartService;
 
 	/**
 	 * Applies a completed Stripe checkout session to its pending order - marking it
@@ -54,6 +56,7 @@ public class OrderService {
 	 *            the completed Stripe checkout session
 	 * @return the updated order, or null if there was nothing to apply
 	 */
+	@Transactional
 	public void applyCompletedCheckout(Session session) {
 		Orders order = getOrderByStripeSessionId(session.getId()).orElse(null);
 		if (order == null) {
@@ -67,6 +70,7 @@ public class OrderService {
 		}
 		if ("paid".equals(session.getPaymentStatus())) {
 			order.setStatus(Orders.Status.PAID);
+			cartService.clearCartforUser(order.getUser());
 		} else {
 			order.setStatus(Orders.Status.COMPLETED);
 		}
@@ -143,6 +147,7 @@ public class OrderService {
 	 * @param stripeSessionId
 	 *            the successful Stripe checkout session's id
 	 */
+	@Transactional
 	public void applySuccessfulCheckout(Session session) {
 		Orders order = getOrderByStripeSessionId(session.getId()).orElse(null);
 		if (order == null) {
@@ -162,6 +167,8 @@ public class OrderService {
 		log.info("Cardholder name set to {}", customerName);
 		orderRepository.save(order);
 		userService.registerUser(order.getUser());
+		cartService.clearCartforUser(order.getUser());
+		
 		log.info(ORDER_STRING, order.getStatus());
 	}
 

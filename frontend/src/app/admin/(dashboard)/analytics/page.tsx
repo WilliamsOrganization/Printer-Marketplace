@@ -1,10 +1,15 @@
 import { AnalyticsView } from "@/components/ui/custom/analytics-view"
-import { DashboardOverview } from "@/components/ui/custom/dashboard-overview"
+import { ChartAreaInteractive } from "@/components/ui/custom/chart-area-interactive"
+import { InventoryOverview } from "@/components/ui/custom/dashboard-overview"
 
 export default function AnalyticsPage() {
 	return (
 		<>
-			<DashboardOverview />
+			<InventoryOverview />
+			<div className="px-4 lg:px-6">
+				<ChartAreaInteractive />
+			</div>
+
 			<AnalyticsView />
 		</>
 	)

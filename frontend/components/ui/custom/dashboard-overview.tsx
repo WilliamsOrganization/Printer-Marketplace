@@ -1,4 +1,3 @@
-import { ChartAreaInteractive } from "@/components/ui/custom/chart-area-interactive"
 import { SectionCards } from "@/components/ui/custom/section-cards"
 
 /**
@@ -6,13 +5,10 @@ import { SectionCards } from "@/components/ui/custom/section-cards"
  * the analytics page, so both stay in sync with a single component instead
  * of two copies drifting apart.
  */
-export function DashboardOverview() {
+export function InventoryOverview() {
   return (
     <>
       <SectionCards />
-      <div className="px-4 lg:px-6">
-        <ChartAreaInteractive />
-      </div>
     </>
   )
 }

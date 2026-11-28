@@ -11,7 +11,7 @@ import {
 import { DashboardProvider } from "@/src/context/dashboard-context"
 
 const PAGE_TITLES: Record<string, string> = {
-	"/admin/dashboard": "Dashboard",
+	"/admin/inventory": "Inventory",
 	"/admin/analytics": "Analytics",
 	"/admin/shipments": "Shipments",
 	"/admin/users": "Users",

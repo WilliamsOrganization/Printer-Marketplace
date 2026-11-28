@@ -45,4 +45,10 @@ public interface CartItemRepository extends JpaRepository<CartItem, Long> {
 	 */
 	Optional<CartItem> findByCartAndItemAndConfigurationKey(Cart cart, InventoryItem inventoryItem,
 			String configurationKey);
+
+	
+	/**
+	 * Deletes cart items by cart
+	 */
+	void deleteByCart(Cart cart);
 }

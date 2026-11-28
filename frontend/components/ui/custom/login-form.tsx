@@ -20,7 +20,7 @@ import { useState } from "react";
 
 export function LoginForm({
 	className,
-	callbackUrl = "/admin/dashboard",
+	callbackUrl = "/admin/inventory",
 	...props
 }: React.ComponentProps<"div"> & { callbackUrl?: string }) {
 	const [error, useError] = useState(false)

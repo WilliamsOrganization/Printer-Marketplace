@@ -14,12 +14,12 @@ async function middleware(req: NextRequest) {
 	const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
 	const isLoginPage = req.nextUrl.pathname === "/admin";
 	// Covers every admin page behind the dashboard shell (dashboard, analytics,
-	// lifecycle, projects, team, and anything added later) - not just /admin/dashboard.
+	// lifecycle, projects, team, and anything added later) - not just /admin/inventory.
 	const isProtectedAdminRoute = !isLoginPage && req.nextUrl.pathname.startsWith("/admin/");
 
 	if (isLoginPage && token) {
 		if (await isVerifiedAdmin(token?.backendToken as string)) {
-				return NextResponse.redirect(new URL("/admin/dashboard", req.url));
+				return NextResponse.redirect(new URL("/admin/inventory", req.url));
 
 
 		}
