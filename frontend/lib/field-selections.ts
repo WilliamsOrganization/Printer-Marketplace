@@ -3,6 +3,9 @@ import { InventoryItemFieldSelection, InventoryItem, InventoryItemField, Selecte
 // fieldId -> set of selected option ids, as tracked by the product modal
 export type FieldSelections = Record<number, Set<number>>;
 
+// option id -> text entered for a text_input option
+export type OptionTexts = Record<number, string>;
+
 /**
  * Radio groups and 3MF color pickers must be answered before the item can go
  * in the cart. Checklists are optional add-ons, so selecting none of them is
@@ -42,17 +45,23 @@ export function getMissingFields(
 /**
  * Converts the modal's selection state into the payload sent with
  * POST /cartitem. Only option ids that actually belong to the field are
- * kept, and fields with nothing selected are left out.
+ * kept, and fields with nothing selected are left out. Text input fields
+ * also send the text entered for each selected option.
  */
 export function toFieldSelectionPayload(
 	item: InventoryItem,
 	selections: FieldSelections,
+	optionTexts: OptionTexts = {},
 ): InventoryItemFieldSelection[] {
 	const payload: InventoryItemFieldSelection[] = [];
 	for (const field of item.fields ?? []) {
 		const validIds = new Set(field.options.map((opt) => opt.id));
 		const optionIds = [...(selections[field.id] ?? [])].filter((id) => validIds.has(id));
-		if (optionIds.length > 0) {
+		if (optionIds.length === 0) continue;
+		if (field.field_type === "text_input") {
+			const texts = Object.fromEntries(optionIds.map((id) => [id, (optionTexts[id] ?? "").trim()]));
+			payload.push({ fieldId: field.id, optionIds, texts });
+		} else {
 			payload.push({ fieldId: field.id, optionIds });
 		}
 	}

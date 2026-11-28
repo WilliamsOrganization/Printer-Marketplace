@@ -8,11 +8,15 @@ export function FieldSelector({
 	field,
 	selected,
 	onChange,
+	optionTexts = {},
+	onTextChange,
 	onColorSelected,
 }: {
 	field: InventoryItemField;
 	selected: Set<number>;
 	onChange: (next: Set<number>) => void;
+	optionTexts?: Record<number, string>;
+	onTextChange?: (optionId: number, text: string) => void;
 	onColorSelected?: () => void;
 }) {
 	if (field.field_type === "radio_group") {
@@ -24,7 +28,15 @@ export function FieldSelector({
 	}
 
 	if (field.field_type === "text_input") {
-		return <FieldTextInput field={field} selected={selected} onChange={onChange} />;
+		return (
+			<FieldTextInput
+				field={field}
+				selected={selected}
+				onChange={onChange}
+				texts={optionTexts}
+				onTextChange={(optionId, text) => onTextChange?.(optionId, text)}
+			/>
+		);
 	}
 
 	if (field.field_type === "three_mf_color_picker") {

@@ -1,32 +1,31 @@
-import { useState } from "react";
 import { InventoryItemField } from "@/lib/types";
 import { Input } from "../input";
 import { Label } from "../label";
 
 /**
- * Renders each text_input option as a text box. The box starts with the
- * option's default text, showing the placeholder as ghost text while empty.
- * An option counts as selected while its box has text in it; options with
- * default text are pre-selected by the product card.
+ * Renders each text_input option as a text box, showing the placeholder as
+ * ghost text while empty. An option counts as selected while its box has text
+ * in it. The text itself is held by the product card so it can be sent with
+ * the cart item.
  */
 export function FieldTextInput({
 	field,
 	selected,
 	onChange,
+	texts,
+	onTextChange,
 }: {
 	field: InventoryItemField;
 	selected: Set<number>;
 	onChange: (next: Set<number>) => void;
+	texts: Record<number, string>;
+	onTextChange: (optionId: number, text: string) => void;
 }) {
-	const [texts, setTexts] = useState<Record<number, string>>(() =>
-		Object.fromEntries(field.options.map((opt) => [opt.id, opt.text ?? ""])),
-	);
-
 	const formatPrice = (price: number) =>
 		price > 0 ? ` (+$${price.toFixed(2)})` : "";
 
 	const updateText = (id: number, value: string) => {
-		setTexts((prev) => ({ ...prev, [id]: value }));
+		onTextChange(id, value);
 		const next = new Set(selected);
 		if (value.trim().length > 0) next.add(id);
 		else next.delete(id);
@@ -47,6 +46,7 @@ export function FieldTextInput({
 					<Input
 						id={`opt-${opt.id}`}
 						placeholder={opt.placeholder ?? ""}
+						maxLength={255}
 						value={texts[opt.id] ?? ""}
 						onChange={(e) => updateText(opt.id, e.target.value)}
 					/>

@@ -26,23 +26,29 @@ function ProductCard({
 	const [selected, setSelected] = useState<InventoryItem | null>(null);
 	// Track chosen options per field: fieldId -> set of selected option ids
 	const [fieldSelections, setFieldSelections] = useState<Record<number, Set<number>>>({});
+	// Text entered for text_input options: optionId -> text
+	const [optionTexts, setOptionTexts] = useState<Record<number, string>>({});
 	const [showPreview, setShowPreview] = useState(false);
 
 	// Reset selections when a different product is opened
 	useEffect(() => {
 		if (selected?.fields?.length) {
 			const initial: Record<number, Set<number>> = {};
+			const initialTexts: Record<number, string> = {};
 			for (const f of selected.fields) {
-				// Text inputs with default text start out filled in, so selected
-				initial[f.id] = new Set(
-					f.field_type === "text_input"
-						? f.options.filter((opt) => (opt.text ?? "").trim().length > 0).map((opt) => opt.id)
-						: [],
-				);
+				initial[f.id] = new Set();
+				if (f.field_type !== "text_input") continue;
+				// Text inputs start with their default text, and are selected if it isn't empty
+				for (const opt of f.options) {
+					initialTexts[opt.id] = opt.text ?? "";
+					if (initialTexts[opt.id].trim().length > 0) initial[f.id].add(opt.id);
+				}
 			}
 			setFieldSelections(initial);
+			setOptionTexts(initialTexts);
 		} else {
 			setFieldSelections({});
+			setOptionTexts({});
 		}
 		setShowPreview(false);
 	}, [selected]);
@@ -198,6 +204,10 @@ function ProductCard({
 															[field.id]: next,
 														}))
 													}
+													optionTexts={optionTexts}
+													onTextChange={(optionId, text) =>
+														setOptionTexts((prev) => ({ ...prev, [optionId]: text }))
+													}
 													onColorSelected={() => setShowPreview(true)}
 												/>
 											))}
@@ -207,7 +217,7 @@ function ProductCard({
 
 								{/* CTA */}
 								<div className="shrink-0 mt-6 pt-4 border-t">
-									<AddToCartButton item={selected} quantity={1} fieldSelections={fieldSelections} />
+									<AddToCartButton item={selected} quantity={1} fieldSelections={fieldSelections} optionTexts={optionTexts} />
 								</div>
 							</div>
 						</motion.div>

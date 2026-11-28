@@ -142,6 +142,8 @@ export interface InventoryItem {
 export interface InventoryItemFieldSelection {
 	fieldId: number;
 	optionIds: number[];
+	/** Only on text_input fields: option id -> text the customer entered */
+	texts?: Record<number, string>;
 }
 
 // Matches backend AddCartItemRequest

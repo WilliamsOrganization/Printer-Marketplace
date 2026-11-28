@@ -12,6 +12,7 @@ import {
 	FieldSelections,
 	getMissingFields,
 	isConfigurable,
+	OptionTexts,
 	toFieldSelectionPayload,
 } from "@/lib/field-selections";
 
@@ -28,11 +29,13 @@ export function AddToCartButton({
 	item,
 	quantity,
 	fieldSelections,
+	optionTexts,
 	onCustomize,
 }: {
 	item: InventoryItem;
 	quantity: number;
 	fieldSelections?: FieldSelections;
+	optionTexts?: OptionTexts;
 	onCustomize?: () => void;
 }) {
 	const { cart, setCartDrawer } = useCart();
@@ -91,7 +94,7 @@ export function AddToCartButton({
 					addCartItem({
 						itemId: item.id,
 						quantity,
-						inventoryFieldItemSelections: fieldSelections ? toFieldSelectionPayload(item, fieldSelections) : [],
+						inventoryFieldItemSelections: fieldSelections ? toFieldSelectionPayload(item, fieldSelections, optionTexts) : [],
 					})
 				}
 			>

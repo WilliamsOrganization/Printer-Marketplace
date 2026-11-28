@@ -3,8 +3,10 @@ package com.ecommerce.backend.service;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,7 +19,9 @@ import com.ecommerce.backend.entity.CartItem;
 import com.ecommerce.backend.entity.CartItemField;
 import com.ecommerce.backend.entity.CartItemFieldChecklist;
 import com.ecommerce.backend.entity.CartItemFieldOptionsDropdown;
+import com.ecommerce.backend.entity.CartItemFieldOptionsTextInput;
 import com.ecommerce.backend.entity.CartItemFieldRadioGroup;
+import com.ecommerce.backend.entity.CartItemFieldTextInput;
 import com.ecommerce.backend.entity.CartItemFieldThreeMFColorPicker;
 import com.ecommerce.backend.entity.CartItemFieldThreeMFRegion;
 import com.ecommerce.backend.entity.InventoryItem;
@@ -26,6 +30,7 @@ import com.ecommerce.backend.entity.InventoryItemFieldChecklist;
 import com.ecommerce.backend.entity.InventoryItemFieldOptions;
 import com.ecommerce.backend.entity.InventoryItemFieldOptionsThreeMFColorRegion;
 import com.ecommerce.backend.entity.InventoryItemFieldRadioGroup;
+import com.ecommerce.backend.entity.InventoryItemFieldTextInput;
 import com.ecommerce.backend.entity.InventoryItemFieldThreeMFColorPicker;
 import com.ecommerce.backend.entity.InventoryItemFieldThreeMFRegion;
 import com.ecommerce.backend.entity.Sessions;
@@ -47,6 +52,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class CartService {
 	/**
+	 * Matches the default length of CartItemFieldOptionsTextInput.text.
+	 */
+	private static final int MAX_TEXT_INPUT_LENGTH = 255;
+
+	/**
 	 * Builds a key that is identical for identical selections, regardless of the
 	 * order they were sent in.
 	 */
@@ -55,7 +65,11 @@ public class CartService {
 		for (InventoryItemFieldSelection selection : selections) {
 			List<Long> ids = new ArrayList<>(selection.optionIds());
 			ids.sort(null);
-			parts.add(selection.fieldId() + ":" + ids);
+			String part = selection.fieldId() + ":" + ids;
+			// Different text is a different configuration, so it gets its own cart line
+			if (selection.texts() != null && !selection.texts().isEmpty())
+				part += ":" + new TreeMap<>(selection.texts());
+			parts.add(part);
 		}
 		parts.sort(null);
 		return String.join(";", parts);
@@ -166,6 +180,27 @@ public class CartService {
 				.description(radioGroup.getDescription()).options(cartRadioOption).build());
 	}
 
+	private void getCartTextInputOptions(List<CartItemField> fieldSelections, InventoryItemFieldSelection field,
+			List<InventoryItemFieldOptions> selected, InventoryItemFieldTextInput textInput) {
+		if (field.optionIds().isEmpty())
+			throw new IllegalArgumentException("Text input needs at least one option");
+		if (selected.size() != field.optionIds().size())
+			throw new IllegalArgumentException("Invalid option for " + textInput.getLabel());
+		Map<Long, String> texts = field.texts() == null ? Map.of() : field.texts();
+		List<CartItemFieldOptionsTextInput> cartTextOptions = new ArrayList<>();
+		for (InventoryItemFieldOptions option : selected) {
+			String text = texts.getOrDefault(option.getId(), "").strip();
+			if (text.isEmpty())
+				throw new IllegalArgumentException(option.getLabel() + " needs text");
+			if (text.length() > MAX_TEXT_INPUT_LENGTH)
+				throw new IllegalArgumentException(
+						option.getLabel() + " must be at most " + MAX_TEXT_INPUT_LENGTH + " characters");
+			cartTextOptions.add(CartItemFieldOptionsTextInput.from(option, text));
+		}
+		fieldSelections.add(CartItemFieldTextInput.builder().label(textInput.getLabel())
+				.description(textInput.getDescription()).options(cartTextOptions).build());
+	}
+
 	private void getCartThreeMFRegionOptions(List<CartItemField> fieldSelections, InventoryItemFieldSelection field,
 			InventoryItemFieldThreeMFColorPicker colorPicker) {
 		Set<Long> optionIds = new HashSet<>(field.optionIds());
@@ -201,7 +236,8 @@ public class CartService {
 
 	/**
 	 * Throws if a radio group or color picker on the item has no selection.
-	 * Checklists are optional add-ons, matching isFieldRequired on the frontend.
+	 * Checklists and text inputs are optional, matching isFieldRequired on the
+	 * frontend.
 	 */
 	private void requireMandatoryFields(List<InventoryItemFieldSelection> selections, InventoryItem inventoryItem) {
 		if (inventoryItem.getFields() == null)
@@ -211,7 +247,8 @@ public class CartService {
 			submittedFieldIds.add(selection.fieldId());
 		}
 		for (InventoryItemField field : inventoryItem.getFields()) {
-			boolean required = !(field instanceof InventoryItemFieldChecklist);
+			boolean required = !(field instanceof InventoryItemFieldChecklist)
+					&& !(field instanceof InventoryItemFieldTextInput);
 			if (required && !submittedFieldIds.contains(field.getId())) {
 				throw new IllegalArgumentException(field.getLabel() + " must be selected");
 			}
@@ -246,6 +283,9 @@ public class CartService {
 					break;
 				case InventoryItemFieldChecklist checklist :
 					getCartChecklistOptions(fieldSelections, field, findSelectedOptions(field, checklist), checklist);
+					break;
+				case InventoryItemFieldTextInput textInput :
+					getCartTextInputOptions(fieldSelections, field, findSelectedOptions(field, textInput), textInput);
 					break;
 				// 3MF options hang off regions rather than the field, so they resolve through it
 				case InventoryItemFieldThreeMFColorPicker threeMFColorPicker :
