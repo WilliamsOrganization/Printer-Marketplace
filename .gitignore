@@ -90,3 +90,4 @@ deployment/terraform/.terraform.lock.hcl
 deployment/terraform/terraform.tfstate
 deployment/terraform/terraform.tfstate.backup
 /.claude
+/CLAUDE.md

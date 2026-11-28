@@ -32,7 +32,7 @@ import lombok.experimental.SuperBuilder;
 public class CartItemFieldRadioGroup extends CartItemField {
 
 	@ManyToMany(cascade = CascadeType.ALL)
-	@JoinTable(name = "cart_radio_group_options", joinColumns = @JoinColumn(name = "radio_group_id"), inverseJoinColumns = @JoinColumn(name = "options_id"))
+	@JoinTable(name = "cart_item_field_options_radio_group", joinColumns = @JoinColumn(name = "radio_group_id"), inverseJoinColumns = @JoinColumn(name = "options_id"))
 	@NonNull
 	@NotNull
 	private List<CartItemFieldOptionsDropdown> options;

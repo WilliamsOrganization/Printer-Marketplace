@@ -32,7 +32,7 @@ import lombok.experimental.SuperBuilder;
 public class CartItemFieldChecklist extends CartItemField {
 
 	@ManyToMany(cascade = CascadeType.ALL)
-	@JoinTable(name = "cart_checklist_options", joinColumns = @JoinColumn(name = "checklist_id"), inverseJoinColumns = @JoinColumn(name = "options_id"))
+	@JoinTable(name = "cart_item_field_options_checklist", joinColumns = @JoinColumn(name = "checklist_id"), inverseJoinColumns = @JoinColumn(name = "options_id"))
 	@NonNull
 	@NotNull
 	private List<CartItemFieldOptionsDropdown> options;

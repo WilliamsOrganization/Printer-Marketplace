@@ -43,6 +43,7 @@ public abstract class OrderItemField {
 			case CartItemFieldChecklist checklist -> OrderItemFieldChecklist.from(checklist);
 			case CartItemFieldThreeMFColorPicker threeMFColorPicker ->
 				OrderItemFieldThreeMFColorPicker.from(threeMFColorPicker);
+			case CartItemFieldTextInput textInput -> OrderItemFieldTextInput.from(textInput);
 			default ->
 				throw new IllegalArgumentException("Unknown cart field type: " + source.getClass().getSimpleName());
 		};

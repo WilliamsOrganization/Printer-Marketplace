@@ -42,7 +42,7 @@ public class EmailVerification {
 		CREATE_ACCOUNT, RESET_PASSWORD, CHANGE_EMAIL
 	}
 
-	private static final int length = 6;
+	private static final int LENGTH = 6;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -58,7 +58,7 @@ public class EmailVerification {
 
 	@NotNull
 	@NonNull
-	@Column(length = length)
+	@Column(length = LENGTH)
 	private String code;
 
 	@NotNull

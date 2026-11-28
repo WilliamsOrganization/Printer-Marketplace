@@ -43,7 +43,7 @@ public class OrderItemFieldRadioGroup extends OrderItemField {
 	}
 
 	@ManyToMany(cascade = CascadeType.ALL)
-	@JoinTable(name = "order_radio_group_options", joinColumns = @JoinColumn(name = "radio_group_id"), inverseJoinColumns = @JoinColumn(name = "options_id"))
+	@JoinTable(name = "order_item_field_options_radio_group", joinColumns = @JoinColumn(name = "radio_group_id"), inverseJoinColumns = @JoinColumn(name = "options_id"))
 	@NonNull
 	@NotNull
 	private List<OrderItemFieldOptionsDropdown> options;;

@@ -44,7 +44,7 @@ public class OrderItemFieldChecklist extends OrderItemField {
 	}
 
 	@ManyToMany(cascade = CascadeType.ALL)
-	@JoinTable(name = "order_checklist_options", joinColumns = @JoinColumn(name = "checklist_id"), inverseJoinColumns = @JoinColumn(name = "options_id"))
+	@JoinTable(name = "order_item_field_options_checklist", joinColumns = @JoinColumn(name = "checklist_id"), inverseJoinColumns = @JoinColumn(name = "options_id"))
 	@NonNull
 	@NotNull
 	private List<OrderItemFieldOptionsDropdown> options;;

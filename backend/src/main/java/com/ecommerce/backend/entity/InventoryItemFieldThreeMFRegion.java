@@ -37,7 +37,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "inventory_item_field_three_mf_region", uniqueConstraints = @UniqueConstraint(columnNames = {
+@Table(name = "inventory_item_field_three_mf_color_picker_region", uniqueConstraints = @UniqueConstraint(columnNames = {
 		"inventory_item_field_id", "slot_index"}))
 @Builder
 @NoArgsConstructor(access = AccessLevel.PROTECTED) // for JPA
