@@ -2,6 +2,7 @@ import { InventoryItemField } from "@/lib/types";
 import { FieldRadioGroup } from "./field-radio-group";
 import { FieldChecklist } from "./field-checklist";
 import { FieldColorPicker } from "./field-color-picker";
+import { FieldTextInput } from "./field-text-input";
 
 export function FieldSelector({
 	field,
@@ -20,6 +21,10 @@ export function FieldSelector({
 
 	if (field.field_type === "checklist") {
 		return <FieldChecklist field={field} selected={selected} onChange={onChange} />;
+	}
+
+	if (field.field_type === "text_input") {
+		return <FieldTextInput field={field} selected={selected} onChange={onChange} />;
 	}
 
 	if (field.field_type === "three_mf_color_picker") {

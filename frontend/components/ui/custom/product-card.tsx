@@ -33,7 +33,12 @@ function ProductCard({
 		if (selected?.fields?.length) {
 			const initial: Record<number, Set<number>> = {};
 			for (const f of selected.fields) {
-				initial[f.id] = new Set();
+				// Text inputs with default text start out filled in, so selected
+				initial[f.id] = new Set(
+					f.field_type === "text_input"
+						? f.options.filter((opt) => (opt.text ?? "").trim().length > 0).map((opt) => opt.id)
+						: [],
+				);
 			}
 			setFieldSelections(initial);
 		} else {

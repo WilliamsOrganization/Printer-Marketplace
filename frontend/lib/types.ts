@@ -72,6 +72,10 @@ export interface InventoryItemFieldOption {
 	id: number;
 	label: string;
 	price: number;
+	/** Only on text_input fields. Ghost text shown while text is empty. */
+	placeholder?: string;
+	/** Only on text_input fields. Prefilled text; empty by default. */
+	text?: string;
 }
 
 // Matches backend InventoryItemFieldOptionsThreeMFColorRegion - one color a
@@ -96,7 +100,7 @@ export type UnsavedInventoryItemFieldThreeMFRegion = Omit<InventoryItemFieldThre
 	options: UnsavedInventoryItemFieldOptionsThreeMFColorRegion[];
 };
 
-export type FieldType = "checklist" | "radio_group" | "three_mf_color_picker";
+export type FieldType = "checklist" | "radio_group" | "three_mf_color_picker" | "text_input";
 
 export interface InventoryItemField {
 	id: number;

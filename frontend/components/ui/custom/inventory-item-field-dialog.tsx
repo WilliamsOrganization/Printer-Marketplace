@@ -48,6 +48,7 @@ const FIELD_TYPES = {
 	RADIO_GROUP: "radio-group",
 	CHECKLIST: "dropdown",
 	THREE_MF_COLOR_PICKER: "three-mf",
+	TEXT_INPUT: "text-input",
 } as const;
 
 type FieldType = (typeof FIELD_TYPES)[keyof typeof FIELD_TYPES];
@@ -56,6 +57,13 @@ const FIELD_TYPE_LABELS: Record<FieldType, string> = {
 	"radio-group": "Radio Group",
 	dropdown: "Checklist / Dropdown",
 	"three-mf": "Color Picker (3MF)",
+	"text-input": "Text Input",
+};
+
+const toBackendFieldType: Record<Exclude<FieldType, "three-mf">, InventoryItemField["field_type"]> = {
+	"radio-group": "radio_group",
+	dropdown: "checklist",
+	"text-input": "text_input",
 };
 
 // 3MF color pickers always use these; the inputs show them greyed out
@@ -63,9 +71,9 @@ const THREE_MF_LABEL = "Colors";
 const THREE_MF_DESCRIPTION = "Pick a color for each part of the print.";
 
 // ── Option row shapes ──────────────────────────────────────────────────
-type DropdownOption = { label: string; price: string };
+type DropdownOption = { label: string; price: string; placeholder: string; text: string };
 
-const emptyDropdownOption = (): DropdownOption => ({ label: "", price: "" });
+const emptyDropdownOption = (): DropdownOption => ({ label: "", price: "", placeholder: "", text: "" });
 
 const toThreeMFOption = (color: Color): UnsavedInventoryItemFieldOptionsThreeMFColorRegion => ({
 	label: color.name,
@@ -113,6 +121,8 @@ export function InventoryItemFieldDialog({
 	const palette = allColors.filter((c) => !c.isDisabled);
 
 	const isThreeMF = fieldType === FIELD_TYPES.THREE_MF_COLOR_PICKER;
+	const isTextInput = fieldType === FIELD_TYPES.TEXT_INPUT;
+	const optionGridCols = isTextInput ? "grid-cols-[1fr_1fr_1fr_100px_32px]" : "grid-cols-[1fr_100px_32px]";
 	const fieldLabel = isThreeMF ? THREE_MF_LABEL : label;
 	const fieldDescription = isThreeMF ? THREE_MF_DESCRIPTION : description;
 
@@ -245,8 +255,13 @@ export function InventoryItemFieldDialog({
 					id: 0,
 					label: fieldLabel,
 					description: fieldDescription,
-					field_type: fieldType === FIELD_TYPES.RADIO_GROUP ? "radio_group" : "checklist",
-					options: dropdownOptions.map((opt) => ({ id: 0, label: opt.label, price: Number(opt.price) })),
+					field_type: toBackendFieldType[fieldType as Exclude<FieldType, "three-mf">],
+					options: dropdownOptions.map((opt) => ({
+						id: 0,
+						label: opt.label,
+						price: Number(opt.price),
+						...(isTextInput && { placeholder: opt.placeholder.trim(), text: opt.text }),
+					})),
 				};
 
 		onFieldCreated?.(field);
@@ -286,6 +301,7 @@ export function InventoryItemFieldDialog({
 								{fieldType === FIELD_TYPES.RADIO_GROUP && "Customers pick exactly one option."}
 								{fieldType === FIELD_TYPES.CHECKLIST && "Customers can select multiple options."}
 								{fieldType === FIELD_TYPES.THREE_MF_COLOR_PICKER && "Customers pick a color for each region of a 3D-printed part."}
+								{fieldType === FIELD_TYPES.TEXT_INPUT && "Customers enter their own text, e.g. an engraving."}
 							</FieldDescription>
 						</Field>
 					</FieldGroup>
@@ -434,19 +450,35 @@ export function InventoryItemFieldDialog({
 							</div>
 
 							{/* Column headers */}
-							<div className="grid grid-cols-[1fr_100px_32px] gap-2 text-xs font-medium text-muted-foreground">
+							<div className={`grid ${optionGridCols} gap-2 text-xs font-medium text-muted-foreground`}>
 								<span>Label</span>
+								{isTextInput && <span>Placeholder</span>}
+								{isTextInput && <span>Default text</span>}
 								<span>Price ($)</span>
 								<span />
 							</div>
 
 							{dropdownOptions.map((opt, i) => (
-								<div key={i} className="grid grid-cols-[1fr_100px_32px] gap-2">
+								<div key={i} className={`grid ${optionGridCols} gap-2`}>
 									<Input
 										placeholder="Option label"
 										value={opt.label}
 										onChange={(e) => updateDropdownOption(i, "label", e.target.value)}
 									/>
+									{isTextInput && (
+										<Input
+											placeholder='e.g. "Name to engrave"'
+											value={opt.placeholder}
+											onChange={(e) => updateDropdownOption(i, "placeholder", e.target.value)}
+										/>
+									)}
+									{isTextInput && (
+										<Input
+											placeholder={opt.placeholder || "Optional"}
+											value={opt.text}
+											onChange={(e) => updateDropdownOption(i, "text", e.target.value)}
+										/>
+									)}
 									<Input
 										type="number"
 										min={0}
