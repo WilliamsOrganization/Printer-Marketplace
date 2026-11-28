@@ -49,7 +49,7 @@ export function ProductCarousel({
 	const preview = useMemo(() => buildPreview(product, fieldSelections), [product, fieldSelections]);
 
 	return (
-		<motion.div layoutId={layoutId} className="relative aspect-square w-full overflow-hidden rounded-2xl">
+		<motion.div layoutId={layoutId} className="relative aspect-square w-full overflow-hidden rounded-2xl md:absolute md:inset-0 md:aspect-auto">
 			<AnimatePresence>
 				{showPreview && preview ? (
 					<motion.div
@@ -77,11 +77,11 @@ export function ProductCarousel({
 						transition={{ duration: 0.3 }}
 						className="group absolute inset-0"
 					>
-						<Carousel className="w-full h-full">
+						<Carousel className="w-full h-full [&>[data-slot=carousel-content]]:h-full">
 							<CarouselContent className="h-full -ml-0">
 								{images.map((src, index) => (
-									<CarouselItem key={index} className="pl-0">
-										<div className="relative aspect-square w-full">
+									<CarouselItem key={index} className="pl-0 h-full">
+										<div className="relative h-full w-full">
 											<Image
 												src={src}
 												alt={product.itemTitle}

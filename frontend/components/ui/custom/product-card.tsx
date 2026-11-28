@@ -133,7 +133,7 @@ function ProductCard({
 
 							{/* Left — Carousel. Stacks on top below md; capped height so the
 							    square image doesn't fill a phone screen (center-cropped). */}
-							<div className="w-full shrink-0 md:w-1/2 bg-muted self-stretch flex items-center justify-center overflow-hidden max-h-[38dvh] md:max-h-none">
+							<div className="relative w-full shrink-0 md:w-1/2 bg-muted self-stretch flex items-center justify-center overflow-hidden max-h-[38dvh] md:max-h-none md:min-h-[min(42.5vw,90dvh)]">
 								<ProductCarousel product={selected} layoutId={`image-${selected.id}`} fieldSelections={fieldSelections} showPreview={showPreview} onShowPreviewChange={setShowPreview} />
 							</div>
 

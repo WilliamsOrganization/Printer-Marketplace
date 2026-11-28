@@ -13,6 +13,7 @@
 ``` bash
 stripe login
 stripe listen --forward-to localhost:8080/stripe/webhook
+# stripe listen --forward-to localhost:8080/stripe/webhook --all-snapshot #for the newer version of the installed api local development only homeboy
 ```
 - needs mock testing as they have limited testing support for shippo integration
 - same resend email configuration will be shared between develop and production
