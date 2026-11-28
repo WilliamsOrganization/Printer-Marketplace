@@ -10,13 +10,13 @@ const footerLinks = {
 		{ label: "All Products", href: "/" },
 	],
 	company: [
-		{ label: "About Us", href: "/about" },
+		{ label: "About", href: "/about" },
 		// { label: "Press", href: "/press" },
 		// { label: "Blog", href: "/blog" },
 	],
 	support: [
-		{ label: "Contact", href: "/contact" },
-		{ label: "Shipping", href: "/shipping" },
+		// { label: "Contact", href: "/contact" },
+		// { label: "Shipping", href: "/shipping" },
 		{ label: "Returns", href: "/returns" },
 	],
 	legal: [

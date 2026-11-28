@@ -17,11 +17,11 @@ const MotionCard = motion(Card);
 
 function ProductCard({
 	products,
-	gridClassName,
+	cardClassName,
 }: {
 	products: InventoryItem[];
-	/** Overrides the default responsive grid (e.g. for a single-item preview in a narrow container). */
-	gridClassName?: string;
+	/** Overrides the default responsive card widths (e.g. for a single-item preview in a narrow container). */
+	cardClassName?: string;
 }) {
 	const [selected, setSelected] = useState<InventoryItem | null>(null);
 	// Track chosen options per field: fieldId -> set of selected option ids
@@ -52,12 +52,18 @@ function ProductCard({
 
 	return (
 		<>
-			<div className={cn("grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4", gridClassName)}>
+			{/* Flex-wrap instead of grid so a partial last row is centered.
+			    Card widths mimic 2/3/4 columns: (100% - gaps) / cols, gap-4 = 1rem. */}
+			<div className="flex flex-wrap justify-center gap-4">
 				{products.map((product, i) => (
 					<MotionCard
 						key={product.id}
 						layoutId={`card-${product.id}`}
-						className="group overflow-hidden flex flex-col p-0 py-0 gap-0 hover:shadow-lg transition-shadow duration-200"
+						className={cn(
+							"group overflow-hidden flex flex-col p-0 py-0 gap-0 hover:shadow-lg transition-shadow duration-200",
+							"w-[calc((100%-1rem)/2)] sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)]",
+							cardClassName,
+						)}
 					>
 						{/* Image — clicking opens modal */}
 						<CardContent

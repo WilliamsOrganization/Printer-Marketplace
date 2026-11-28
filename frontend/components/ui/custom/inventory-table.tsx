@@ -217,7 +217,7 @@ function TableCellViewer({ item }: { item: InventoryItem }) {
 					</DialogDescription>
 				</DialogHeader>
 				<div className="flex flex-col gap-4 overflow-y-auto text-sm">
-					<ProductCard products={[item]} gridClassName="grid-cols-1 sm:grid-cols-1 lg:grid-cols-1" />
+					<ProductCard products={[item]} cardClassName="w-full sm:w-full lg:w-full" />
 				</div>
 				<DialogFooter>
 					<DialogClose asChild>

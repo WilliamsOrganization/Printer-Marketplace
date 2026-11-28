@@ -53,7 +53,8 @@ export default function PreviewRoom({ url, slotColors }: { url: string; slotColo
     <div className="relative w-full h-full">
       <Canvas camera={{ position: [-1, 0.2, -0.5], fov: 40 }} shadows>
         <ambientLight intensity={0.6} />
-        <directionalLight position={[0, 5, -5]} intensity={2} />
+        <directionalLight position={[0, 5, -5]} intensity={1} />
+        <directionalLight position={[0, 5, 5]} intensity={1} />
         <Suspense fallback={null}>
           <Room />
           <ThreeMFModel url={url} slotColors={slotColors} />
@@ -63,7 +64,7 @@ export default function PreviewRoom({ url, slotColors }: { url: string; slotColo
           enablePan={false}
           enableZoom={true}
           maxPolarAngle={(94 * Math.PI) / 180}
-          maxDistance={0.5}
+          maxDistance={0.4}
           minDistance={0.3}
           autoRotate
           autoRotateSpeed={2}

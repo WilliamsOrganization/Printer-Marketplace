@@ -125,27 +125,6 @@ export function SectionCards() {
 					<div className="text-muted-foreground">Engagement exceed targets</div>
 				</CardFooter>
 			</Card>
-			<Card className="@container/card">
-				<CardHeader>
-					<CardDescription>Session Growth Rate</CardDescription>
-					<CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-						{growthRate === null ? "—" : `${growthRate}%`}
-					</CardTitle>
-					<CardAction>
-						<Badge variant="outline">
-							{growthRate !== null && growthRate >= 0 ? <IconTrendingUp /> : <IconTrendingDown />}
-							{growthRate === null ? "—" : `${growthRate >= 0 ? "+" : ""}${growthRate}%`}
-						</Badge>
-					</CardAction>
-				</CardHeader>
-				<CardFooter className="flex-col items-start gap-1.5 text-sm">
-					<div className="line-clamp-1 flex gap-2 font-medium">
-						{growthRate !== null && growthRate >= 0 ? "Sessions up from last month" : "Sessions down from last month"}
-						{growthRate !== null && growthRate >= 0 ? <IconTrendingUp className="size-4" /> : <IconTrendingDown className="size-4" />}
-					</div>
-					<div className="text-muted-foreground">Month over month</div>
-				</CardFooter>
-			</Card>
 		</div>
 	);
 }
